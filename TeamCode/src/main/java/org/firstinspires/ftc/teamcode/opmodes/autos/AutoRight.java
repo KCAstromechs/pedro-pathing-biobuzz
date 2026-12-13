@@ -19,7 +19,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.commands.ShootCommands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
 @Autonomous(name = "AutoRight", group = "Autonomous", preselectTeleOp = "KitBotMove")
@@ -76,8 +75,6 @@ public class AutoRight extends RobotOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
-        Alliance.current = Alliance.BLUE;
     }
 
     @Override

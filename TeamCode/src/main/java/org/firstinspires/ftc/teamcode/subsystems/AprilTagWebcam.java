@@ -165,6 +165,12 @@ public class AprilTagWebcam {
         return getClusterByName(targetClusterName);
     }
 
+    /**
+     * Sets targetClusterName to `name`. the names are "RED/BLUE" "SCORING/AUDIENCE"
+     * Use "RED AUDIENCE" as the first cluster to shoot at for AutoRight on RED
+     * Use "BLUE SCORING" as the first cluster to shoot at for AutoRight on BLUE
+     * @param name
+     */
     public void setTargetCluster(String name) {
         targetClusterName = name;
     }

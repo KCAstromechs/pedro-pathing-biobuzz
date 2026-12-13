@@ -33,7 +33,7 @@ public class WebcamTest extends OpMode {
     private List<AprilTagDetection> detectedTags = new ArrayList<>();
 
     private String targetClusterName = "RED AUDIENCE"; // TODO make this update either based on button or pos (probably button)
-    
+
     private ExposureControl exposureControl;
     private final boolean showFullTelemetry = true;
     @Override
@@ -57,6 +57,7 @@ public class WebcamTest extends OpMode {
 
         builder.setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"));
         builder.setCameraResolution(new Size(640, 480));
+        builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
         builder.addProcessor(aprilTagProcessor);
 
         visionPortal = builder.build();
@@ -66,6 +67,13 @@ public class WebcamTest extends OpMode {
 
 //        telemetry.addData("exposure (i think plz idk man)", exposureControl.getExposure(TimeUnit.MILLISECONDS));
         telemetry.addLine("Initialization Complete");
+    }
+
+    @Override
+    public void init_loop() {
+        telemetry.addData("Camera State", visionPortal.getCameraState());
+        telemetry.addData("AprilTags Seen", aprilTagProcessor.getDetections().size());
+        telemetry.update();
     }
 
     @Override

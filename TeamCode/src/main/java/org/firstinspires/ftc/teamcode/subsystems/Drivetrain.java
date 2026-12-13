@@ -14,7 +14,6 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
@@ -64,15 +63,6 @@ public class Drivetrain {
 
     public static void localize(Pose pose) {
         poseTransfer = pose;
-    }
-
-    public void gateHeading(Alliance alliance) {
-        lockHeading = true;
-        if (alliance == Alliance.RED) {
-            headingTargetRadians = Math.toRadians(gateOpenHeadingDegrees);
-        } else {
-            headingTargetRadians = Math.toRadians(Math.PI - gateOpenHeadingDegrees);
-        }
     }
 
     public void unlockHeading() {
@@ -165,47 +155,6 @@ public class Drivetrain {
         } else {
             turn = -signedSquare(turn);
         }
-
-        double x = strafe * Math.cos(headingRadians)
-                - forward * Math.sin(headingRadians);
-
-        double y = strafe * Math.sin(headingRadians)
-                + forward * Math.cos(headingRadians);
-//        double x = strafe;
-//        double y = forward;
-        y *= 1.1;
-
-        double denominator = Math.max(Math.abs(x) + Math.abs(y) + Math.abs(turn), 1);
-
-        frontLeft.setPower((y - x + turn) / denominator); // - +
-        frontRight.setPower((y + x - turn) / denominator); // + +
-        backLeft.setPower((y + x + turn) / denominator); // + -
-        backRight.setPower((y - x - turn) / denominator); // - -
-    }
-    public void arcadeDrive(double forward, double strafe, double turn, Alliance alliance) {
-        // double headingRadians = follower.pose().heading(); // was goofy/didn't work for us
-        double rawHeading = follower.pose().heading() - Math.PI / 2; // 
-        double headingRadians = AngleUnit.normalizeRadians(rawHeading - headingOffset);
-
-        if (lockHeading) {
-            headingController.kP = headingP;
-            headingController.kI = headingI;
-            headingController.kD = headingD;
-
-            double headingError = AngleUnit.normalizeRadians(
-                    headingTargetRadians - rawHeading
-            );
-
-            turn = -headingController.calculate(
-                    headingTargetRadians,
-                    headingError
-            );
-        } else {
-            turn = -signedSquare(turn);
-        }
-
-
-        if (alliance == Alliance.BLUE) headingRadians += Math.PI;
 
         double x = strafe * Math.cos(headingRadians)
                 - forward * Math.sin(headingRadians);

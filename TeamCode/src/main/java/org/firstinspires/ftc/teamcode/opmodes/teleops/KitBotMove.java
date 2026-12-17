@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleops;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.commands.ShootCommands;
@@ -79,7 +78,6 @@ public class KitBotMove extends RobotOpMode {
 //                Alliance.current == Alliance.RED ? 0 : Math.PI
 //        ));
 
-        robot.telemetry.addData("CurrentTargetCluster", robot.aprilTagWebcam.getTargetName());
         robot.telemetry.addData("Trying to reverse", tryingReverse);
 
         super.loop();

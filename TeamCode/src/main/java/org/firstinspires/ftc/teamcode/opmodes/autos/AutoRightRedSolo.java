@@ -38,7 +38,7 @@ public class AutoRightRedSolo extends RobotOpMode {
     private final Pose eatGarden = poseFactory.of(8, 8.6815, 270);
     private final Pose backUpStart = poseFactory.of(8, 8.6815, 270);
     private final Pose backUp = poseFactory.of(13.7794, 12.2375, 270);
-    private final Pose checkTags = poseFactory.of(13.78, 12.24, 45);
+    private final Pose checkTags = poseFactory.of(13.78, 12.24, 225);
 
     //path A
     private final Pose toHiveRight = poseFactory.of(56, 16, 270);
@@ -89,7 +89,7 @@ public class AutoRightRedSolo extends RobotOpMode {
 
     public Command chooseRoute() {
         return conditional(
-                () -> cameraLogic, chainA(), chainB() // run either chainA or chainB based on camera
+                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainA(), chainB() // run either chainA or chainB based on camera
         );
     }
 
@@ -97,6 +97,7 @@ public class AutoRightRedSolo extends RobotOpMode {
     public Command autoRoutine() {
         return sequential( // TODO Add commands here
                 initialChain(),
+                robot.aprilTagWebcam.scanForAprilTag("RED AUDIENCE", 5000),
                 chooseRoute()
         );
     }

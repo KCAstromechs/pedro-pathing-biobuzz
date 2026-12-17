@@ -1,9 +1,14 @@
+/**
+ * Names of clusters are "RED/BLUE" "SCORING/AUDIENCE"
+ * Use "RED AUDIENCE" as the first cluster to shoot at for AutoRight on RED
+ * Use "BLUE SCORING" as the first cluster to shoot at for AutoRight on BLUE
+ */
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import android.util.Size;
 
 import com.pedropathing.ivy.Command;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+
 import static com.pedropathing.ivy.commands.Commands.*;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -27,13 +32,11 @@ public class AprilTagWebcam {
     private VisionPortal visionPortal;
 
     private List<AprilTagDetection> detectedTags = new ArrayList<>();
-
-    private String targetClusterName = "RED AUDIENCE"; // TODO make this update either based on button or pos (probably button)
-
     private Telemetry telemetry;
 
     private ExposureControl exposureControl;
     private final boolean showFullTelemetry = true;
+    private boolean aprilTagSeenInLastScan = false;
 
     public AprilTagWebcam(Robot robot) {
 
@@ -72,10 +75,30 @@ public class AprilTagWebcam {
             update();
             if (showFullTelemetry) {
                 for (AprilTagDetection tagDetection : detectedTags) {
-                    displayDetectionTelemtry(tagDetection);
+                    displayDetectionTelemetry(tagDetection);
                 }
             }
         });
+    }
+
+    /**
+     * Scans to see if cluster `name` is visible for `Ms` milliseconds.
+     * Sets aprilTagSeenInLastScan to true if visible at least once while command is active.
+     * @param clusterName name of cluster that you're trying to scan/look for
+     * @param Ms scan duration in milliseconds
+     */
+    public Command scanForAprilTag(String clusterName, double Ms) {
+        aprilTagSeenInLastScan = false;
+
+        return infinite(() -> {
+            if (isClusterVisible(clusterName)) {
+                aprilTagSeenInLastScan = true;
+            }
+        }).raceWith(waitMs(Ms));
+    }
+
+    public boolean sawDesiredClusterInLastScan() {
+        return aprilTagSeenInLastScan;
     }
 
     public void update() {
@@ -92,7 +115,7 @@ public class AprilTagWebcam {
 
 
 // TODO fix this function
-    public void displayDetectionTelemtry(AprilTagDetection detectedTag) {
+    public void displayDetectionTelemetry(AprilTagDetection detectedTag) {
         if (detectedTag == null) {return;}
         if (detectedTag instanceof AprilTagClusterDetection) {
             AprilTagClusterDetection cluster =
@@ -161,97 +184,15 @@ public class AprilTagWebcam {
         return clusters;
     }
 
-    public AprilTagClusterDetection getTargetCluster() {
-        return getClusterByName(targetClusterName);
-    }
-
-    /**
-     * Sets targetClusterName to `name`. the names are "RED/BLUE" "SCORING/AUDIENCE"
-     * Use "RED AUDIENCE" as the first cluster to shoot at for AutoRight on RED
-     * Use "BLUE SCORING" as the first cluster to shoot at for AutoRight on BLUE
-     * @param name
-     */
-    public void setTargetCluster(String name) {
-        targetClusterName = name;
-    }
-
     /**
      * Gets name of target cluster. Returns null if no clusters detected
      * @return
      */
-    public String getTargetName() {
+    public boolean isClusterVisible(String clusterName) {
 
-        AprilTagClusterDetection target = getTargetCluster();
+        AprilTagClusterDetection target = getClusterByName(clusterName);
 
-        if (target == null) {
-            return null;
-        }
-
-        return target.metadata.name;
-    }
-
-
-    public double getTargetX() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.x : Double.NaN;
-    }
-
-    public double getTargetY() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.y : Double.NaN;
-    }
-
-    public double getTargetZ() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.z : Double.NaN;
-    }
-
-    public double getTargetPitch() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.pitch : Double.NaN;
-    }
-
-    public double getTargetRoll() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.roll : Double.NaN;
-    }
-
-    public double getTargetYaw() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.yaw : Double.NaN;
-    }
-
-    public double getTargetRange() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.range : Double.NaN;
-    }
-
-    public double getTargetBearing() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.bearing : Double.NaN;
-    }
-
-    public double getTargetElevation() {
-        AprilTagClusterDetection target = getTargetCluster();
-        return target != null ? target.ftcPose.elevation : Double.NaN;
-    }
-
-    public int getTargetPercentFound() {
-
-        AprilTagClusterDetection target = getTargetCluster();
-
-        return target != null ? target.percentClusterFound : 0;
-    }
-
-    public boolean isTargetUpright() {
-
-        AprilTagClusterDetection target = getTargetCluster();
-
-        if (target == null) {
-            return false;
-        }
-
-        return Math.abs(target.ftcPose.roll) < 90;
+        return target != null;
     }
 
     public void stop() {

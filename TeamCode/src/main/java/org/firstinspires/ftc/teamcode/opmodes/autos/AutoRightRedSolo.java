@@ -45,7 +45,12 @@ public class AutoRightRedSolo extends RobotOpMode {
 
     //path B
     private final Pose toHiveLeft = poseFactory.of(57.7688, 125.0729, 90);
-    private final Pose toHiveLeftControl1 = poseFactory.of(16.3235, 96.177, 0);
+    private final Pose toHiveLeft1Control1 = poseFactory.of(16.3235, 96.177, 0);
+    private final Pose toFlowerRight = poseFactory.of(11.2263, 46.5112, 180);
+    private final Pose toFlowerRightControl1 = poseFactory.of(33.8509, 109.7984, 0);
+    private final Pose toHiveLeft2Control1 = poseFactory.of(33.85, 109.8, 0);
+    private final Pose toFlowerLeft = poseFactory.of(47.081, 128.2124, 90);
+    private final Pose toParkLeft = poseFactory.of(11.8551, 122.5197, 180);
 
     public Command shoot() {
         return sequential(
@@ -63,6 +68,14 @@ public class AutoRightRedSolo extends RobotOpMode {
         );
     }
 
+    public Command intakeMS(double milliseconds) {
+        return sequential(
+                robot.intake.on(),
+                waitMs(milliseconds),
+                robot.intake.off()
+        );
+    }
+
     public Command initialChain() {
         return sequential(
                 shoot(),
@@ -77,19 +90,47 @@ public class AutoRightRedSolo extends RobotOpMode {
 
     public Command chainA() {
         return sequential(
-                follow(follower, toHiveRight())
+                follow(follower, toHiveRight()),
+                shoot()
+
         );
     }
 
     public Command chainB() {
         return sequential(
-                follow(follower, toHiveLeft())
+                follow(follower, toHiveLeft1()),
+                shoot(),
+                follow(follower, toFlowerRight()),
+                intakeMS(3000),
+                follow(follower, toHiveLeft2()),
+                shoot(),
+                robot.aprilTagWebcam.scanForAprilTag("RED SCORING", 5000),
+                chooseRouteB12()
         );
     }
 
-    public Command chooseRoute() {
+    public Command chainB1() {
+        return sequential(
+                shoot(),
+                follow(follower, toParkLeft())
+        );
+    }
+
+    public Command chainB2() {
+        return sequential(
+                follow(follower, toParkLeft())
+        );
+    }
+
+    public Command chooseRouteAB() {
         return conditional(
-                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainA(), chainB() // run either chainA or chainB based on camera
+                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainA(), chainB() // run either chainB1 or chainB2 based on camera
+        );
+    }
+
+    public Command chooseRouteB12() {
+        return conditional(
+                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainB1(), chainB2() // run either chainA or chainB based on camera
         );
     }
 
@@ -97,8 +138,8 @@ public class AutoRightRedSolo extends RobotOpMode {
     public Command autoRoutine() {
         return sequential( // TODO Add commands here
                 initialChain(),
-                robot.aprilTagWebcam.scanForAprilTag("RED AUDIENCE", 5000),
-                chooseRoute()
+                robot.aprilTagWebcam.scanForAprilTag("RED AUDIENCE", 500),
+                chooseRouteAB()
         );
     }
 
@@ -156,7 +197,27 @@ public class AutoRightRedSolo extends RobotOpMode {
         return Paths.line(checkTags, toHiveRight).linear(checkTags, toHiveRight);
     }
 
-    public Path toHiveLeft() {
-        return Paths.curve(checkTags, toHiveLeftControl1, toHiveLeft).linear(checkTags, toHiveLeft);
+    public Path toHiveLeft1() {
+        return Paths.curve(checkTags, toHiveLeft1Control1, toHiveLeft).linear(checkTags, toHiveLeft);
+    }
+
+    public Path toHiveLeft2() {
+        return Paths.curve(toHiveLeft, toHiveLeft2Control1, toFlowerLeft).linear(toHiveLeft, toFlowerLeft);
+    }
+
+    public Path toHiveLeft3() {
+        return Paths.line(toFlowerLeft, toHiveLeft).constant(toHiveLeft);
+    }
+
+    public Path toFlowerLeft() {
+        return Paths.line(toHiveLeft, toFlowerLeft).constant(toFlowerLeft);
+    }
+
+    public Path toFlowerRight() {
+        return Paths.curve(toHiveLeft, toFlowerRightControl1, toFlowerRight);
+    }
+
+    public Path toParkLeft() {
+        return Paths.line(toHiveLeft, toParkLeft).linear(toHiveLeft, toParkLeft);
     }
 }

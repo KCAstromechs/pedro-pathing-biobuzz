@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -17,8 +18,8 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 @Config
 public class Blocker {
     private Mode mode = Mode.BLOCK;
-    public static double blockPosition = 0.1;
-    public static double unblockPosition = 0.35;
+    public static double blockPosition = 0.1; // TODO tune positions
+    public static double unblockPosition = 0.35; // TODO tune positions
     private final Servo blockerServo;
     private final Telemetry telemetry;
 
@@ -27,28 +28,16 @@ public class Blocker {
         telemetry = robot.telemetry;
     }
 
-    public void setBlocking() {
-        mode = Mode.BLOCK;
-    }
-
-    public void setUnblocking() {
-        mode = Mode.UNBLOCK;
-    }
-
     public Command block() {
-        return instant(this::setBlocking).requiring(blockerServo);
+        return instant(() -> mode = Mode.BLOCK).requiring(blockerServo);
     }
 
     public Command unblock() {
-        return instant(this::setUnblocking).requiring(blockerServo);
+        return instant(() -> mode = Mode.UNBLOCK).requiring(blockerServo);
     }
 
-    public void toggle() {
-        if (mode == Mode.BLOCK) {
-            setUnblocking();
-        } else {
-            setBlocking();
-        }
+    public Command toggle() {
+        return conditional(() -> mode == Mode.BLOCK, unblock(), block());
     }
 
     public boolean isBlocking() {

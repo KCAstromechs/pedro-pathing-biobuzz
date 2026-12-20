@@ -16,29 +16,42 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+/**
+ * All velocities are in encoder ticks/sec (MOST LIKELY... whatever their unit is, the unit is at least consistent)
+ */
 @Config
 public class Flywheel {
 
     public static class FlywheelParams {
-        public double kP = 0.0064;
-        public double kF = 0.00043859649;
-        public int velocityTolerance = 20; //in encoder ticks/sec
-        public double shootingVelocity = 1100; //in encoder ticks/sec
-        public double idleVelocity = 700; // was 0
-        private double targetVelocity = 0;
+        public double kP = 0.0064; // TODO Tune
+        public double kF = 0.00043859649; // TODO Tune via calculation
+        public int velocityTolerance = 20;
+        public double shootingVelocity = 1100; // TODO will need to remove this to add velocity calc from robot pos
+        public double idleVelocity = 700;
+        public double reverseVelocity = -700;
+        public double offVelocity = 0;
+
+        public double maxVelocity = 2000; // TODO will need to tune
+        private double targetVelocity = offVelocity;
     }
+
+    // TODO tune speed table AFTER PID TUNING
+    public static final double[][] SPEED_TABLE = {
+            {1.0, 1500.0},
+            {2.0, 2200.0},
+            {3.0, 3100.0},
+            {4.0, 4000.0}
+    };
+
+    private Mode mode = Mode.OFF;
 
     public static FlywheelParams params = new FlywheelParams();
 
     public static boolean override = false;
     private final DcMotorEx flywheelMotor;
-//    private final DcMotorEx flywheelMotorBottom;
     private final Telemetry telemetry;
-    private final Drivetrain drivetrain;
-    private boolean tempOverride = false;
-    private boolean on = false;
-    private boolean reverse = false;
-    private boolean fullOff = true;
+    private final Drivetrain drivetrain; // used for calculating velocity from robot pose
+    private double distFromTarget = 0; // from drivetrain (this is placeholder variable)
 
     public Flywheel(Robot robot) {
         flywheelMotor = robot.hardwareMap.get(DcMotorEx.class, "flywheel");
@@ -56,16 +69,88 @@ public class Flywheel {
 
     public void setShootingVelocity(double shootingVelocity) {
         params.shootingVelocity = shootingVelocity;
-        tempOverride = true;
     }
 
     public void setTargetVelocity(double targetVelocity) {
         params.targetVelocity = targetVelocity;
-        tempOverride = true;
     }
 
-    public void useInterpolation() {
-        tempOverride = false;
+    /**
+     * Return flywheel velocity in ticks per second
+     * @return
+     */
+    private double getVelocity() {
+        return flywheelMotor.getVelocity();
+    }
+
+    /**
+     * Return flywheel power between (-1.0, 1.0)
+     * @return
+     */
+    private double getPower() { return flywheelMotor.getPower(); }
+
+    /**
+     * Return whether flywheel is at shooting velocity with `params.velocityTolerance`
+     * @return
+     */
+    public boolean atTarget() {
+        return Math.abs(params.targetVelocity - getVelocity()) <= params.velocityTolerance && params.targetVelocity== params.shootingVelocity;
+    }
+
+    public Command on() {
+        return instant(() -> mode = Mode.ON).requiring(flywheelMotor);
+    }
+
+    public Command off() {
+        return instant(() -> mode = Mode.OFF).requiring(flywheelMotor);
+    }
+
+    public Command idle() {
+        return instant(() -> mode = Mode.IDLE).requiring(flywheelMotor);
+    }
+    public Command reverse() {
+        return instant(() -> mode = Mode.REVERSE).requiring(flywheelMotor);
+    }
+
+    public boolean isOn() {
+        return mode == Mode.ON;
+    }
+
+    public boolean isOff() {
+        return mode == Mode.OFF;
+    }
+
+    public boolean isIdle() {
+        return mode == Mode.IDLE;
+    }
+
+    public boolean isReverse() {
+        return mode == Mode.REVERSE;
+    }
+
+    public Command periodic() {
+        return infinite(() -> {
+
+            switch (mode) {
+                case ON:
+                    setTargetVelocity(params.shootingVelocity);
+                case OFF:
+                    setTargetVelocity(params.offVelocity);
+                case IDLE:
+                    setTargetVelocity(params.idleVelocity);
+                case REVERSE:
+                    setTargetVelocity(params.reverseVelocity);
+            }
+
+            updatePower();
+
+            telemetry.addLine("-----Flywheel Telemetry:");
+            telemetry.addData("kP: ", params.kP);
+            telemetry.addData("kF: ", params.kF);
+            telemetry.addData("Flywheel Velocity (ticks per sec)", getVelocity());
+            telemetry.addData("Flywheel Target (ticks per sec)", params.targetVelocity);
+            telemetry.addData("Flywheel Power", flywheelMotor.getPower());
+        });
     }
 
     public double pidCalc() {
@@ -78,89 +163,38 @@ public class Flywheel {
      */
     public void updatePower() { flywheelMotor.setPower(pidCalc()); }
 
-    /**
-     * Return flywheel velocity in ticks per second
-     * @return
-     */
-    private double getVelocity() {
-        return flywheelMotor.getVelocity();
-    }
+    public double calcTargetSpeed(double distanceUnits) { // TODO units tbd
+        if (Double.isNaN(distanceUnits) || Double.isInfinite(distanceUnits)) {
+            return 0.0;
+        }
 
-    private double getPower() { return flywheelMotor.getPower(); }
+        // Like python's bisect_right: find the first distance strictly above the input
+        int low = 0;
+        int high = SPEED_TABLE.length;
 
-    /**
-     * Return whether flywheel is at shooting velocity with `params.velocityTolerance`
-     * @return
-     */
-    public boolean atTarget() {
-        return Math.abs(params.targetVelocity - getVelocity()) <= params.velocityTolerance && params.targetVelocity== params.shootingVelocity;
-    }
-
-    public void turnOn() {
-        on = true;
-        fullOff = false;
-    }
-
-    public void turnOff() {
-        on = false;
-        reverse = false;
-    }
-
-    public void turnReverse() {
-        reverse = true;
-        on = false;
-        fullOff = false;
-    }
-
-    public void enableFullOff() {
-        fullOff = true;
-    }
-
-    public Command off() {
-        return instant(() -> turnOff()).requiring(flywheelMotor);
-    }
-
-    public Command on() {
-        return instant(() -> turnOn()).requiring(flywheelMotor);
-    }
-
-    public Command reverse() {
-        return instant(() -> turnReverse()).requiring(flywheelMotor);
-    }
-
-    public boolean isOn() {
-        return on;
-    }
-
-    public boolean isOff() {
-        return !on && !reverse;
-    }
-
-    public boolean isReverse() {
-        return reverse;
-    }
-
-    public Command periodic() {
-        return infinite(() -> {
-
-            if (on) {
-                setTargetVelocity(params.shootingVelocity);
-            } else if (reverse) {
-                setTargetVelocity(-500);
+        while (low < high) {
+            int mid = low + (high - low) / 2;
+            if (distanceUnits < SPEED_TABLE[mid][0]) {
+                high = mid;
             } else {
-                setTargetVelocity(params.idleVelocity);
+                low = mid + 1;
             }
+        }
 
-            if (fullOff) setTargetVelocity(0.0);
-            updatePower();
+        int i = Math.max(0, Math.min(low - 1, SPEED_TABLE.length -2));
+        double[] start = SPEED_TABLE[i];
+        double[] end = SPEED_TABLE[i+1];
 
-            telemetry.addLine("-----Flywheel Telemetry:");
-            telemetry.addData("override: ", override);
-            telemetry.addData("kP: ", params.kP);
-            telemetry.addData("kF: ", params.kF);
-            telemetry.addData("Flywheel Velocity (ticks per sec)", getVelocity());
-            telemetry.addData("Flywheel Target (ticks per sec)", params.targetVelocity);
-            telemetry.addData("Flywheel Power", flywheelMotor.getPower());
-        });
+        double fraction = (distanceUnits - start[0] / (end[0] - start[0]));
+        double velocity = start[1] + fraction * (end[1] - start[1]);
+
+        return Math.max(0.0, Math.min(velocity, params.maxVelocity));
+    }
+
+    enum Mode {
+        ON,
+        OFF,
+        IDLE,
+        REVERSE;
     }
 }

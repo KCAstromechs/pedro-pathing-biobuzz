@@ -30,9 +30,13 @@ public class KitBotMove extends RobotOpMode {
     public void loop() {
         // keybinds
 
-        if (Math.abs(gamepad1.right_stick_x) >= 0.1) robot.drivetrain.unlockHeading();
+        if (Math.abs(gamepad1.right_stick_x) >= 0.1) {
+            robot.drivetrain.unlockHeading();
+        } else {
+            robot.drivetrain.lockHeading();
+        }
 
-        robot.drivetrain.arcadeDrive(
+        robot.drivetrain.arcadeDriveFC(
                 gamepad1.left_stick_x,
                 -gamepad1.left_stick_y,
                 gamepad1.right_stick_x

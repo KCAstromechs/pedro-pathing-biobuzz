@@ -28,6 +28,7 @@ public class Drivetrain {
     public final DcMotorEx frontRight;
     public final DcMotorEx backLeft;
     public final DcMotorEx backRight;
+
     public final Follower follower;
     private final Telemetry telemetry;
     public static double headingP = 1.75;
@@ -68,6 +69,9 @@ public class Drivetrain {
     public void unlockHeading() {
         lockHeading = false;
     }
+    public void lockHeading() {
+        lockHeading = true;
+    }
 
     /**
      * Resets the field-centric forward direction to the robot's current heading
@@ -93,31 +97,10 @@ public class Drivetrain {
      * @param turn turn input (usually right joystick x)
      */
     public void arcadeDriveRC(double forward, double strafe, double turn) {
-        // double headingRadians = follower.pose().heading(); // was goofy/didn't work for us
-        double rawHeading = follower.pose().heading() - Math.PI / 2;
 
-        if (lockHeading) {
-            headingController.kP = headingP;
-            headingController.kI = headingI;
-            headingController.kD = headingD;
-
-            double headingError = AngleUnit.normalizeRadians(
-                    headingTargetRadians - rawHeading
-            );
-
-            turn = -headingController.calculate(
-                    headingTargetRadians,
-                    headingError
-            );
-        } else {
-            turn = -signedSquare(turn);
-        }
-
+        turn = -signedSquare(turn);
         double x = strafe - forward;
-
         double y = strafe + forward;
-//        double x = strafe;
-//        double y = forward;
         y *= 1.1;
 
         double denominator = Math.max(Math.abs(x) + Math.abs(y) + Math.abs(turn), 1);
@@ -129,12 +112,12 @@ public class Drivetrain {
     }
 
     /**
-     * Arcade Drive that doesn't rely on Alliance
+     * Field Centric Drive that doesn't rely on Alliance
      * @param forward forward input (usually left joystick y)
      * @param strafe strafe input (usually left joystick x)
      * @param turn turn input (usually right joystick x)
      */
-    public void arcadeDrive(double forward, double strafe, double turn) {
+    public void arcadeDriveFC(double forward, double strafe, double turn) {
         // double headingRadians = follower.pose().heading(); // was goofy/didn't work for us
         double rawHeading = follower.pose().heading() - Math.PI / 2; //
         double headingRadians = AngleUnit.normalizeRadians(rawHeading - headingOffset);
@@ -190,15 +173,11 @@ public class Drivetrain {
     }
 
     public Command resetGyro() {
-        return instant(() -> {
-            resetFieldCentricHeading();
-        });
+        return instant(this::resetFieldCentricHeading);
     }
 
     public Command unResetGyro() {
-        return instant(() -> {
-            clearHeadingOffset();
-        });
+        return instant(this::clearHeadingOffset);
     }
 
     public Command followPath(Path path) {
@@ -210,12 +189,16 @@ public class Drivetrain {
             follower.update();
             poseTransfer = follower.pose();
 
+            if (!lockHeading) {
+                headingTargetRadians = poseTransfer.heading(); // TODO check if poseTransfer.heading() gives radians or degrees
+            }
+
             telemetry.addLine("-----Drivetrain Telemetry:");
             telemetry.addData("Current X", follower.pose().x());
             telemetry.addData("Current Y", follower.pose().y());
             telemetry.addData("Current Heading", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Heading Locked", lockHeading);
-            telemetry.addData("Heading Target", headingTargetRadians);
+            telemetry.addData("Heading Target", Math.toDegrees(headingTargetRadians));
         });
     }
 }

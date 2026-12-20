@@ -14,28 +14,18 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 @Config
 public class Intake {
-    private boolean slowMode = false;
     private Mode mode = Mode.OFF;
     public static double fastPower = -1;
-    public static double slowPower = -1;
     public static double offPower = 0;
     public static double reversePower = 1;
-    public static double shortReverseTimeMs = 150;
 
     private final DcMotorEx intakeMotor;
-
-    private final CRServo intakeRight;
-    private final CRServo intakeLeft;
 
     private final Telemetry telemetry;
 
     public Intake(Robot robot) {
         intakeMotor = robot.hardwareMap.get(DcMotorEx.class, "intake");
-        intakeRight = robot.hardwareMap.get(CRServo.class, "rightIntakeServo");
-        intakeLeft = robot.hardwareMap.get(CRServo.class, "leftIntakeServo");
-        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        intakeLeft.setDirection(CRServo.Direction.FORWARD);
-        intakeRight.setDirection(CRServo.Direction.REVERSE);
+        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE); // TODO Tune from new robot
         telemetry = robot.telemetry;
     }
 
@@ -51,20 +41,8 @@ public class Intake {
         return instant(() -> mode = Mode.REVERSE).requiring(intakeMotor);
     }
 
-    public Command shortReverse() {
-        return reverse().then(waitMs(shortReverseTimeMs)).then(on());
-    }
-
     public Command toggle() {
         return conditional(() -> mode == Mode.OFF, on(), off());
-    }
-
-    public void slowDown() {
-        slowMode = true;
-    }
-
-    public void speedUp() {
-        slowMode = false;
     }
 
     public boolean isOn() {
@@ -79,19 +57,13 @@ public class Intake {
         return infinite(() -> {
             switch (mode) {
                 case ON:
-                    intakeMotor.setPower(slowMode ? slowPower : fastPower);
-                    intakeLeft.setPower(slowMode ? slowPower : fastPower);
-                    intakeRight.setPower(slowMode ? slowPower : fastPower);
+                    intakeMotor.setPower(fastPower);
                     break;
                 case OFF:
                     intakeMotor.setPower(offPower);
-                    intakeLeft.setPower(offPower);
-                    intakeRight.setPower(offPower);
                     break;
                 case REVERSE:
                     intakeMotor.setPower(reversePower);
-                    intakeLeft.setPower(reversePower);
-                    intakeRight.setPower(reversePower);
                     break;
             }
 

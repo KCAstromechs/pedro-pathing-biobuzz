@@ -25,15 +25,17 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class AprilTagWebcam {
 
+//    private Mode mode = Mode.IDLE;
     private AprilTagProcessor aprilTagProcessor;
     private VisionPortal visionPortal;
 
     private List<AprilTagDetection> detectedTags = new ArrayList<>();
     private Telemetry telemetry;
-
+    private long exposureMS = 200;
     private ExposureControl exposureControl;
     private final boolean showFullTelemetry = true;
     private boolean aprilTagSeenInLastScan = false;
@@ -52,21 +54,15 @@ public class AprilTagWebcam {
         // Create/declare/assign visionPortal
         VisionPortal.Builder builder = new VisionPortal.Builder();
 
-//        WebcamName webcamName = hardwareMap.get(WebcamName.class, "Webcam 1");
-//        webcamName.getCameraCharacteristics()
-//        Camera camera = hardwareMap.get(Camera.class, "Webcam 1");
-//        exposureControl = camera.getControl(ExposureControl.class);
-
         builder.setCamera(robot.hardwareMap.get(WebcamName.class, "Webcam 1"));
         builder.setCameraResolution(new Size(640, 480));
         builder.addProcessor(aprilTagProcessor);
 
         visionPortal = builder.build();
-//        exposureControl = visionPortal.getCameraControl(ExposureControl.class);
+        exposureControl = visionPortal.getCameraControl(ExposureControl.class);
+        exposureControl.setExposure(exposureMS, TimeUnit.MILLISECONDS);
 
-//        exposureControl.getExposure(TimeUnit.MILLISECONDS);
-
-//        telemetry.addData("exposure (i think plz idk man)", exposureControl.getExposure(TimeUnit.MILLISECONDS));
+        telemetry.addData("exposure (i think plz idk man)", exposureControl.getExposure(TimeUnit.MILLISECONDS));
         telemetry = robot.telemetry;
     }
 
@@ -96,7 +92,12 @@ public class AprilTagWebcam {
             }
         }).raceWith(waitMs(Ms));
     }
-
+//    public Command setScanning() {
+//        return instant(() -> mode = Mode.SCANNING);
+//    }
+//    public Command setIdle() {
+//        return instant(() -> mode = Mode.IDLE);
+//    }
     public boolean sawDesiredClusterInLastScan() {
         return aprilTagSeenInLastScan;
     }
@@ -189,9 +190,7 @@ public class AprilTagWebcam {
      * @return
      */
     public boolean isClusterVisible(String clusterName) {
-
         AprilTagClusterDetection target = getClusterByName(clusterName);
-
         return target != null;
     }
 
@@ -207,5 +206,10 @@ public class AprilTagWebcam {
 
 //    public double getExposure() {
 //        return exposureControl.getExposure(TimeUnit.MILLISECONDS);
+//    }
+//
+//    enum Mode {
+//        IDLE,
+//        SCANNING
 //    }
 }

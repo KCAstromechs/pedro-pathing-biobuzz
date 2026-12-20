@@ -104,6 +104,8 @@ public class AutoRightRedSolo extends RobotOpMode {
                 intakeMS(3000),
                 follow(follower, toHiveLeft2()),
                 shoot(),
+                follow(follower, toFlowerLeft()),
+                follow(follower, toHiveLeft3()),
                 robot.aprilTagWebcam.scanForAprilTag("RED SCORING", 5000),
                 chooseRouteB12()
         );
@@ -210,11 +212,11 @@ public class AutoRightRedSolo extends RobotOpMode {
     }
 
     public Path toFlowerLeft() {
-        return Paths.line(toHiveLeft, toFlowerLeft).constant(toFlowerLeft);
+        return Paths.line(toHiveLeft, toFlowerLeft).constant(toFlowerLeft).constant(toHiveLeft);
     }
 
     public Path toFlowerRight() {
-        return Paths.curve(toHiveLeft, toFlowerRightControl1, toFlowerRight);
+        return Paths.curve(toHiveLeft, toFlowerRightControl1, toFlowerRight).linear(toHiveLeft, toFlowerRight);
     }
 
     public Path toParkLeft() {

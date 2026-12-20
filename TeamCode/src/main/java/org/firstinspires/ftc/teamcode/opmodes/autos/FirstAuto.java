@@ -19,7 +19,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
 @Disabled
@@ -47,8 +46,6 @@ public class FirstAuto extends RobotOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
-        Alliance.current = Alliance.RED;
     }
     @Override
     public void start() {

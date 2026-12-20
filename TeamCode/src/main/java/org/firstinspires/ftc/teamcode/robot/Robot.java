@@ -16,7 +16,7 @@ public class Robot {
     public final Flywheel flywheel;
     public final Kicker kicker;
     public final Blocker blocker;
-//    public final AprilTagWebcam aprilTagWebcam;
+    public final AprilTagWebcam aprilTagWebcam;
 
     public Robot(OpMode opMode) {
         hardwareMap = opMode.hardwareMap;
@@ -31,6 +31,6 @@ public class Robot {
         flywheel = new Flywheel(this);
         kicker = new Kicker(this);
         blocker = new Blocker(this);
-//        aprilTagWebcam = new AprilTagWebcam(this);
+        aprilTagWebcam = new AprilTagWebcam(this);
     }
 }

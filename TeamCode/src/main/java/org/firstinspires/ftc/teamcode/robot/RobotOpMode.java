@@ -22,8 +22,8 @@ public abstract class RobotOpMode extends OpMode {
                 robot.flywheel.periodic(),
                 robot.intake.periodic(),
                 robot.kicker.periodic(),
-                robot.blocker.periodic()
-//                robot.aprilTagWebcam.periodic()
+                robot.blocker.periodic(),
+                robot.aprilTagWebcam.periodic()
         );
     }
 

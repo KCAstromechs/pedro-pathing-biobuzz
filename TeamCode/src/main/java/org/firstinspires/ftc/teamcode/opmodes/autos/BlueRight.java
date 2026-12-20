@@ -16,7 +16,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
 @Disabled
@@ -64,8 +63,6 @@ public class BlueRight extends RobotOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
-        Alliance.current = Alliance.BLUE;
     }
 
     @Override

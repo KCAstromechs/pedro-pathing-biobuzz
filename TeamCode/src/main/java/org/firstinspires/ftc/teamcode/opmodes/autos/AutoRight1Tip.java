@@ -18,7 +18,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.commands.ShootCommands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
 @Autonomous(name = "AutoRight1Tip", group = "Autonomous")
@@ -64,8 +63,6 @@ public class AutoRight1Tip extends RobotOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
-        Alliance.current = Alliance.BLUE;
     }
 
     @Override

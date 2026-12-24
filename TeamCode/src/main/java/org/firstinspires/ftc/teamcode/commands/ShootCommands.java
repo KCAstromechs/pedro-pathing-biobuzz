@@ -15,9 +15,9 @@ public class ShootCommands {
                 loop(
                     sequential(
                         waitUntil(robot.flywheel::atTarget),
-                        instant(robot.kicker::turnOn),
+                        instant(robot.progression::turnOn),
                         waitUntil(() -> !robot.flywheel.atTarget()),
-                        instant(robot.kicker::turnOff)
+                        instant(robot.progression::turnOff)
                     )
                 ).until(robot.flywheel::isOff) // I think this is interruptable by scheduling the stopShoot command
         );                                     // or by putting this command in a race composition
@@ -26,7 +26,7 @@ public class ShootCommands {
     public static Command stopShoot(Robot robot) {
         return sequential(
                 instant(robot.flywheel::turnOff),
-                instant(robot.kicker::turnOff),
+                instant(robot.progression::turnOff),
                 robot.blocker.block()
         );
     }
@@ -34,7 +34,7 @@ public class ShootCommands {
     public static Command reverseShoot(Robot robot) {
         return sequential(
                 instant(robot.flywheel::turnReverse),
-                instant(robot.kicker::turnReverse)
+                instant(robot.progression::turnReverse)
         );
     }
 

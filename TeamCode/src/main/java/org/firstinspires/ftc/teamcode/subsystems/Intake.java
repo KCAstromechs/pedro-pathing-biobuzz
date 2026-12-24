@@ -15,9 +15,9 @@ import static com.pedropathing.ivy.commands.Commands.*;
 @Config
 public class Intake {
     private Mode mode = Mode.OFF;
-    public static double fastPower = -1;
+    public static double onPower = 1;
     public static double offPower = 0;
-    public static double reversePower = 1;
+    public static double reversePower = -1;
 
     private final DcMotorEx intakeMotor;
 
@@ -57,7 +57,7 @@ public class Intake {
         return infinite(() -> {
             switch (mode) {
                 case ON:
-                    intakeMotor.setPower(fastPower);
+                    intakeMotor.setPower(onPower);
                     break;
                 case OFF:
                     intakeMotor.setPower(offPower);

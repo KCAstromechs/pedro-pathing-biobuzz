@@ -50,13 +50,13 @@ public class KitBotMove extends RobotOpMode {
         if (robot.flywheel.isOff() && gamepad2.left_bumper) ShootCommands.reverseShoot(robot).schedule();
         if ((robot.flywheel.isOn() || robot.flywheel.isReverse()) && !gamepad2.right_bumper && !gamepad2.left_bumper) ShootCommands.stopShoot(robot).schedule();
 
-        //manual kicker w/ more power
-        if (robot.kicker.isOff() && gamepad2.aWasPressed()) {
-            robot.kicker.on().schedule();
+        //manual progression w/ more power
+        if (robot.progression.isOff() && gamepad2.aWasPressed()) {
+            robot.progression.on().schedule();
             robot.flywheel.setShootingVelocity(1150);
         }
         if (gamepad2.aWasReleased() && robot.flywheel.isOff()) {
-            robot.kicker.off().schedule();
+            robot.progression.off().schedule();
             robot.flywheel.setShootingVelocity(1110);
         }
 

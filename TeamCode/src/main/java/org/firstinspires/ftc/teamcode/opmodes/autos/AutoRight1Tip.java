@@ -44,11 +44,11 @@ public class AutoRight1Tip extends RobotOpMode {
                     ShootCommands.startShoot(robot),
                     sequential(
                             waitMs(5000),
-                            robot.kicker.on() // force shoot for the last three seconds
+                            robot.progression.on() // force shoot for the last three seconds
                     )
             ).raceWith(waitMs(8000)),
             ShootCommands.stopShoot(robot),
-            instant(() -> robot.kicker.turnOff()),
+            instant(() -> robot.progression.turnOff()),
             instant(() -> robot.flywheel.turnOff()),
             follow(follower, toGarden()).raceWith(waitMs(3000)),
             follow(follower, eatGarden()).raceWith(waitMs(2000)),

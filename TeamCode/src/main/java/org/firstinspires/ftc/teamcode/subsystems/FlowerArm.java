@@ -1,16 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoControllerEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -37,7 +32,10 @@ public class FlowerArm {
         return instant(() -> mode = Mode.HALFWAY).requiring(flowerServo);
     }
 
-    public Command toggle() {
+    public Command extend() {
+        return instant(() -> mode = Mode.EXTENDED).requiring(flowerServo);
+    }
+    public Command cyclePosition() {
         return instant(() -> {
             switch (mode) {
                 case RETRACTED:
@@ -80,7 +78,7 @@ public class FlowerArm {
             }
 
             telemetry.addLine("-----Blocker Telemetry:");
-            telemetry.addData("State", mode);
+            telemetry.addData("State", mode.name()); // TODO change if .name() gives goofy string instead of RETRACTED, HALFWAY, or EXTENDED
         });
     }
 

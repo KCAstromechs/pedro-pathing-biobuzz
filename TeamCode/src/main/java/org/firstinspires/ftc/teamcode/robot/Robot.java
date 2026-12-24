@@ -14,7 +14,7 @@ public class Robot {
     public final Drivetrain drivetrain;
     public final Intake intake;
     public final Flywheel flywheel;
-    public final Kicker kicker;
+    public final Progression progression;
     public final Blocker blocker;
     public final AprilTagWebcam aprilTagWebcam;
 
@@ -29,7 +29,7 @@ public class Robot {
         drivetrain = new Drivetrain(this);
         intake = new Intake(this);
         flywheel = new Flywheel(this);
-        kicker = new Kicker(this);
+        progression = new Progression(this);
         blocker = new Blocker(this);
         aprilTagWebcam = new AprilTagWebcam(this);
     }

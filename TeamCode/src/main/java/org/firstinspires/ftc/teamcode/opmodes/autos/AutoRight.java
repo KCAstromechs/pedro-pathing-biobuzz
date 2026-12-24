@@ -13,9 +13,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.commands.ShootCommands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -47,11 +45,11 @@ public class AutoRight extends RobotOpMode {
                     ShootCommands.startShoot(robot),
                     sequential(
                             waitMs(5000),
-                            robot.kicker.on() // force shoot for the last three seconds
+                            robot.progression.on() // force shoot for the last three seconds
                     )
             ).raceWith(waitMs(8000)),
             ShootCommands.stopShoot(robot),
-            instant(() -> robot.kicker.turnOff()),
+            instant(() -> robot.progression.turnOff()),
             instant(() -> robot.flywheel.turnOff()),
             follow(follower, toGarden()).raceWith(waitMs(3000)),
             follow(follower, eatGarden()).raceWith(waitMs(3000)),
@@ -60,7 +58,7 @@ public class AutoRight extends RobotOpMode {
                     ShootCommands.startShoot(robot),
                     sequential(
                             waitMs(5000),
-                            robot.kicker.on() // force shoot for the last three seconds
+                            robot.progression.on() // force shoot for the last three seconds
                     )
             ).raceWith(waitMs(8000)),
             ShootCommands.stopShoot(robot),

@@ -2,7 +2,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.autos;
 
 import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -13,11 +12,8 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
-import org.firstinspires.ftc.teamcode.commands.ShootCommands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
@@ -46,29 +42,33 @@ public class AutoRightRedSolo extends RobotOpMode {
     //path B
     private final Pose toHiveLeft = poseFactory.of(57.7688, 125.0729, 90);
     private final Pose toHiveLeft1Control1 = poseFactory.of(16.3235, 96.177, 0);
-    private final Pose toFlowerRight = poseFactory.of(11.2263, 46.5112, 180);
+    private final Pose toFlowerRight = poseFactory.of(15.7465, 46.3147, 180);
     private final Pose toFlowerRightControl1 = poseFactory.of(33.8509, 109.7984, 0);
     private final Pose toHiveLeft2Control1 = poseFactory.of(33.85, 109.8, 0);
-    private final Pose toFlowerLeft = poseFactory.of(47.081, 128.2124, 90);
-    private final Pose toParkLeft = poseFactory.of(11.8551, 122.5197, 180);
+    private final Pose toFlowerLeft = poseFactory.of(47.2776, 125.461, 90);
+    private final Pose toParkLeft = poseFactory.of(13.0343, 130.7739, 180);
+    private final Pose parkShoveLeft = poseFactory.of(13.03, 119.2332, 180);
+    private final Pose toHiveLeft4Control1 = poseFactory.of(14.1981, 28.4469, 0);
+    private final Pose toHiveLeft4Control2 = poseFactory.of(20.8601, 120.8783, 0);
 
     public Command shoot() {
-        return sequential(
-                parallel(
-                        robot.intake.on(),
-                        ShootCommands.startShoot(robot),
-                        sequential(
-                                waitMs(5000),
-                                robot.kicker.on() // force shoot for the last three seconds
-                        )
-                ).raceWith(waitMs(8000)),
-                robot.intake.off(),
-                ShootCommands.stopShoot(robot),
-                robot.kicker.off()
-        );
+//        return sequential(
+//                parallel(
+//                        robot.intake.on(),
+//                        ShootCommands.startShoot(robot),
+//                        sequential(
+//                                waitMs(5000),
+//                                robot.kicker.on() // force shoot for the last three seconds
+//                        )
+//                ).raceWith(waitMs(8000)),
+//                robot.intake.off(),
+//                ShootCommands.stopShoot(robot),
+//                robot.kicker.off()
+//
+        return waitMs(4000);
     }
 
-    public Command intakeMS(double milliseconds) {
+    public Command intakeMs(double milliseconds) {
         return sequential(
                 robot.intake.on(),
                 waitMs(milliseconds),
@@ -76,7 +76,7 @@ public class AutoRightRedSolo extends RobotOpMode {
         );
     }
 
-    public Command initialChain() {
+    public Command chainA() {
         return sequential(
                 shoot(),
                 follow(follower, toGarden()).raceWith(waitMs(3000)),
@@ -88,60 +88,58 @@ public class AutoRightRedSolo extends RobotOpMode {
         );
     }
 
-    public Command chainA() {
-        return sequential(
-                follow(follower, toHiveRight()),
-                shoot()
-
-        );
-    }
-
     public Command chainB() {
         return sequential(
+                follow(follower, toHiveRight()),
+                shoot(),
+                follow(follower, toHiveLeft4())
+        );
+    }
+
+    public Command chainC() {
+        return sequential(
                 follow(follower, toHiveLeft1()),
-                shoot(),
+        );
+    }
+
+    public Command chainD1() {
+        return sequential(
                 follow(follower, toFlowerRight()),
-                intakeMS(3000),
-                follow(follower, toHiveLeft2()),
-                shoot(),
-                follow(follower, toFlowerLeft()),
+                intakeMs(2000),
                 follow(follower, toHiveLeft3()),
-                robot.aprilTagWebcam.scanForAprilTag("RED SCORING", 5000),
-                chooseRouteB12()
-        );
-    }
-
-    public Command chainB1() {
-        return sequential(
                 shoot(),
-                follow(follower, toParkLeft())
+                follow(follower, toParkLeft()),
+                follow(follower, parkShoveLeft())
         );
     }
 
-    public Command chainB2() {
+    public Command chainD2() {
         return sequential(
-                follow(follower, toParkLeft())
-        );
-    }
-
-    public Command chooseRouteAB() {
-        return conditional(
-                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainA(), chainB() // run either chainB1 or chainB2 based on camera
+                follow(follower, toParkLeft()),
+                follow(follower, parkShoveLeft())
         );
     }
 
     public Command chooseRouteB12() {
         return conditional(
-                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainB1(), chainB2() // run either chainA or chainB based on camera
+                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainA(), chainB() // run either chainB1 or chainB2 based on camera
+        );
+    }
+
+    public Command chooseRouteD12() {
+        return conditional(
+                () -> robot.aprilTagWebcam.sawDesiredClusterInLastScan(), chainC1(), chainC2() // run either chainA or chainB based on camera
         );
     }
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential( // TODO Add commands here
-                initialChain(),
+                chainA(),
                 robot.aprilTagWebcam.scanForAprilTag("RED AUDIENCE", 500),
-                chooseRouteAB()
+                chooseRouteB12(),
+                chainC(),
+
         );
     }
 
@@ -203,11 +201,11 @@ public class AutoRightRedSolo extends RobotOpMode {
         return Paths.curve(checkTags, toHiveLeft1Control1, toHiveLeft).linear(checkTags, toHiveLeft);
     }
 
-    public Path toHiveLeft2() {
+    public Path toHiveLeft3() {
         return Paths.curve(toHiveLeft, toHiveLeft2Control1, toFlowerLeft).linear(toHiveLeft, toFlowerLeft);
     }
 
-    public Path toHiveLeft3() {
+    public Path toHiveLeft2() {
         return Paths.line(toFlowerLeft, toHiveLeft).constant(toHiveLeft);
     }
 
@@ -221,5 +219,13 @@ public class AutoRightRedSolo extends RobotOpMode {
 
     public Path toParkLeft() {
         return Paths.line(toHiveLeft, toParkLeft).linear(toHiveLeft, toParkLeft);
+    }
+
+    public Path parkShoveLeft() {
+        return Paths.line(toParkLeft, parkShoveLeft).constant(parkShoveLeft);
+    }
+
+    public Path toHiveLeft4() {
+        return Paths.curve(toHiveRight, toHiveLeft4Control1, toHiveLeft4Control2, toHiveLeft).linear(toHiveRight, toHiveLeft);
     }
 }

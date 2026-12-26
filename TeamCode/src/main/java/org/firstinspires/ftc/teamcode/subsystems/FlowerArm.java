@@ -20,8 +20,9 @@ public class FlowerArm {
     private final Telemetry telemetry;
 
     public FlowerArm(Robot robot) {
-        flowerServo = robot.hardwareMap.get(Servo.class, "blocker");
+        flowerServo = robot.hardwareMap.get(Servo.class, "flowerArm");
         telemetry = robot.telemetry;
+        telemetry.addLine("Flower Arm Initialization Complete");
     }
 
     public Command retract() {

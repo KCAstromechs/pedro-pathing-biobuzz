@@ -12,7 +12,6 @@ public abstract class RobotOpMode extends OpMode {
     public void init() {
         Scheduler.reset();
         robot = new Robot(this);
-        robot.flywheel.enableFullOff();
 
         // Only schedule the non-moving subsystems during init
         schedule(
@@ -37,6 +36,8 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void loop() {
+        // update utils too
+        robot.poseCalc.update(robot.drivetrain.getPose());
         Scheduler.execute();
         robot.telemetry.update();
     }

@@ -27,6 +27,7 @@ public class Intake {
         intakeMotor = robot.hardwareMap.get(DcMotorEx.class, "intake");
         intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE); // TODO Tune from new robot
         telemetry = robot.telemetry;
+        telemetry.addLine("Intake Initialization Complete");
     }
 
     public Command on() {

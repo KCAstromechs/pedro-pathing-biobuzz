@@ -26,6 +26,7 @@ public class Progression {
         progressionMotor = robot.hardwareMap.get(DcMotorEx.class, "progression");
         progressionMotor.setDirection(DcMotorSimple.Direction.FORWARD); // TODO tune direction
         telemetry = robot.telemetry;
+        telemetry.addLine("Progression Initialization Complete");
     }
 
     public Command off() {

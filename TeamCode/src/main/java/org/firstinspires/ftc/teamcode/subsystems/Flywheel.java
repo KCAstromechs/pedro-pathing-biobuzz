@@ -64,7 +64,7 @@ public class Flywheel {
 
         telemetry = robot.telemetry;
         drivetrain = robot.drivetrain;
-        telemetry.addLine("Initialization Complete");
+        telemetry.addLine("Flywheel Initialization Complete");
     }
 
     public void setShootingVelocity(double shootingVelocity) {

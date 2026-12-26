@@ -64,6 +64,7 @@ public class AprilTagWebcam {
 
         telemetry.addData("exposure (i think plz idk man)", exposureControl.getExposure(TimeUnit.MILLISECONDS));
         telemetry = robot.telemetry;
+        telemetry.addLine("Webcam Initialization Complete");
     }
 
     public Command periodic() {
